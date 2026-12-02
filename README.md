@@ -2,22 +2,73 @@
 
 Workspace penelitian kolaboratif berbasis Solid Pod. Setiap bagian penelitian memiliki chat sendiri. Dokumen yang disetujui Owner, keputusan tim, dan percakapan relevan dalam proyek yang sama membentuk konteks jawaban AI.
 
+## Cara Instalasi & Menjalankan Proyek
+
+### Prasyarat
+
+- **Node.js 24** dan **npm** (pengujian dan penyimpanan lokal memakai dukungan TypeScript serta SQLite bawaan Node).
+- **Git** (untuk clone repositori).
+
+### Langkah Instalasi
+
+1. **Clone repositori dan masuk ke direktori proyek**
+
+   ```bash
+   git clone https://github.com/nalmsyy/CollabPodAi.git
+   cd CollabPodAi
+   ```
+
+2. **Pasang dependensi**
+
+   ```bash
+   npm ci
+   ```
+
+   *(Alternatif: `npm install`. Script `postinstall` akan berjalan otomatis untuk menyalin `public/pdf.worker.min.mjs` dan menerapkan patch kompatibilitas path Windows untuk server Pod lokal.)*
+
+3. **Konfigurasi Environment (`.env.local`)**
+
+   Salin berkas `.env.example` menjadi `.env.local`:
+
+   - **Windows (PowerShell):**
+     ```powershell
+     Copy-Item .env.example .env.local
+     ```
+   - **Linux / macOS (Bash):**
+     ```bash
+     cp .env.example .env.local
+     ```
+
+   Buka `.env.local` dan isi variabel berikut sesuai kebutuhan:
+   - `GEMINI_API_KEY`: API key Gemini untuk fitur Tanya AI pada proyek Solid.
+   - `GEMINI_MODEL`: Model Gemini yang tersedia pada kunci tersebut (bawaan contoh: `gemini-3.5-flash-lite`).
+   - `DATABASE_URL` *(opsional)*: Koneksi PostgreSQL/Neon jika ingin menyamakan basis data undangan dengan deployment cloud/Vercel. Jika dibiarkan kosong di lokal, aplikasi otomatis memakai SQLite lokal di `.data/collaboration.sqlite`.
+
+   > Restart server setelah mengubah `.env.local`. Jangan membagikan atau melakukan commit `.env.local`. *(Untuk sekadar mencoba mode Demo tanpa login Solid & tanpa AI Gemini, langkah ini boleh dilewati.)*
+
+4. **Jalankan server aplikasi**
+
+   ```bash
+   npm run dev -- --port 49400
+   ```
+
+   Buka `http://localhost:49400` di peramban.
+   - **Mode Demo (tanpa login):** Buka kartu **Riset kualitas air** untuk mencoba seluruh navigasi. Mode demo menyimpan perubahan di browser, memperagakan pemilihan konteks, tidak memanggil Gemini, dan tidak menyinkronkan data ke pengguna lain.
+   - **Mode Solid Pod:** Login menggunakan akun penyedia identitas Solid yang sudah dimiliki, atau gunakan server Pod lokal pada langkah berikutnya.
+
+5. **(Opsional) Jalankan Solid Pod lokal untuk pengembangan**
+
+   Jika ingin menguji Solid Pod secara lokal tanpa penyedia publik, buka terminal baru lalu jalankan:
+
+   ```bash
+   npm run dev:pod
+   ```
+
+   Community Solid Server lokal akan berjalan di `http://localhost:3001/`.
+
+## Ringkasan Antarmuka
+
 Navigasi mengikuti modul referensi CollabPod Research Studio: **Ringkasan, Ruang chat, Dokumen, Papan tugas, Anggota & akses, dan Pengaturan**. Tema memakai hijau sage, ivory, judul serif, dan sidebar tetap. Fitur-fitur tidak lagi ditumpuk pada satu halaman panjang.
-
-## Menjalankan di komputer
-
-Gunakan Node.js **24** dan npm. Pengujian memakai dukungan TypeScript bawaan Node.
-
-```bash
-npm ci
-npm run dev -- --port 49400
-```
-
-Buka `http://localhost:49400`. Tanpa login, buka kartu **Riset kualitas air** untuk mencoba seluruh navigasi. Demo menyimpan perubahan di browser dan memperagakan pemilihan konteks. Demo tidak memanggil Gemini dan tidak menyinkronkan data ke pengguna lain.
-
-Untuk AI pada proyek Solid, salin `.env.example` menjadi `.env.local`, lalu isi `GEMINI_API_KEY` pada komputer sendiri. `GEMINI_MODEL` mengikuti model yang tersedia untuk kunci tersebut. Restart server setelah mengubah konfigurasi. Jangan membagikan atau commit `.env.local`.
-
-Untuk server Pod pengembangan lokal, jalankan `npm run dev:pod` pada terminal lain. Untuk Pod yang sudah dimiliki, gunakan penyedia identitas Solid yang sama seperti sebelumnya.
 
 ## Alur kerja tim
 
